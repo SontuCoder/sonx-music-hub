@@ -1,0 +1,143 @@
+$button-focus-text-style: bold;
+
+Screen {
+    background: #080714;
+    color: #FFFFFF;
+    align: center middle;
+}
+
+#home-screen {
+    width: 100%;
+    max-width: 120;
+    height: 1fr;
+    align: center middle;
+}
+
+#brand-header {
+    width: 100%;
+    height: auto;
+    margin-top: 2;
+    align: center middle;
+    margin-bottom: 1;
+}
+
+#home-content {
+    width: 100%;
+    height: 1fr;
+    align: center middle;
+}
+
+#dashboard-button-container {
+    width: 100%;
+    height: auto;
+    align-horizontal: center;
+}
+
+#small-terminal {
+    display: none;
+    width: 100%;
+    height: 1fr;
+    align: center middle;
+    content-align: center middle;
+    border: round #B86BFF;
+    background: #0D0D12;
+    text-align: center;
+}
+
+#logo {
+    width: 100%;
+    height: auto;
+    content-align: center middle;
+    color: #B68AFF;
+}
+
+#version{
+    content-align: center middle;
+}
+
+#tagline {
+    width: 100%;
+    content-align: center middle;
+    color: #39D9FF;
+    padding-bottom: 1;
+}
+
+#welcome {
+    width: 100%;
+    content-align: center middle;
+}
+
+#description {
+    width: 100%;
+    content-align: center middle;
+    color: #A6A1BD;
+    padding-bottom: 1;
+}
+
+#update-status {
+    display: none;
+}
+
+#app-footer {
+    background: #171329;
+    color: #B68AFF;
+    padding: 0 2;
+    align: center middle;
+}
+
+#app-footer FooterKey > .footer-key--key {
+    color: #39D9FF;
+}
+
+#app-footer FooterKey > .footer-key--description {
+    color: #B68AFF;
+}
+
+HelpScreen {
+    align: center middle;
+}
+
+#help-dialog {
+    width: 60;
+    height: 17;
+    padding: 1 2;
+    border: round #B86BFF;
+    background: #0D0D12;
+}
+
+#help-header {
+    height: 3;
+    align: center middle;
+}
+
+#help-title {
+    width: 1fr;
+    color: #B86BFF;
+    text-style: bold;
+    content-align: left middle;
+}
+
+#back {
+    width: 10;
+    min-width: 10;
+}
+
+Button.-primary {
+    background: #FF8A3D;
+    color: #14100D;
+    border: round #FF8A3D;
+    text-style: bold;
+}
+
+Button.-primary:hover {
+    background: #FFA566;
+    color: #14100D;
+    border: round #FFA566;
+    text-style: bold;
+}
+
+
+#help-content {
+    height: 1fr;
+    padding-top: 1;
+}

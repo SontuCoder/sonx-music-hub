@@ -98,13 +98,8 @@ python -m pip install --upgrade build twine setuptools wheel
 ## 5.5 Remove previous distribution files
 Only remove generated build artifacts, not your source code.
 ```powershell
-if (Test-Path dist) {
-    Remove-Item dist -Recurse -Force
-}
-
-if (Test-Path build) {
-    Remove-Item build -Recurse -Force
-}
+if (Test-Path dist) {Remove-Item dist -Recurse -Force}
+if (Test-Path build) {Remove-Item build -Recurse -Force}
 ```
 
 ## 5.6 Build the package

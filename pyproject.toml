@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sonx-music-hub"
-version = "0.1.0"
+version = "0.1.8"
 description = "A modern terminal-based music player"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -13,7 +13,9 @@ license = "MIT"
 license-files = ["LICENSE"]
 
 dependencies = [
-    "textual>=0.50.0"
+    "textual>=0.50.0",
+    "packaging>=23.0",
+    "python-dotenv>=1.0.0"
 ]
 
 classifiers = [
@@ -28,3 +30,6 @@ sonx-music-hub = "sonx_music_hub.app:main"
 
 [tool.setuptools.packages.find]
 include = ["sonx_music_hub*"]
+
+[tool.setuptools.package-data]
+sonx_music_hub = ["themes/*.tcss"]

@@ -1,0 +1,17 @@
+ICONS = {
+    "search": "⌕",
+    "library": "≡",
+    "playlist": "♫",
+    "song": "♪",
+    "like": "♥",
+    "play": "▶",
+    "pause": "‖",
+    "next": "»",
+    "prev": "«",
+    "shuffle": "⇄",
+    "repeat": "↻",
+    "add": "+",
+    "back": "←",
+    "help": "?",
+    "quit": "✕",
+}

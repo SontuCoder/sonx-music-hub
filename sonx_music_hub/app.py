@@ -1,11 +1,16 @@
 import argparse
 from textual.app import App, ComposeResult
+from textual.binding import Binding
 from textual import work
+from pathlib import Path
+from textual.containers import Vertical, Center
 from textual.widgets import Static, Footer, Button
 from sonx_music_hub.version_controller import UpdateCheckResult, check_for_update, UpdateAvailableScreen, install_update, restart_application, __version__
 from sonx_music_hub.net_work_controller import check_internet_connection, OfflineScreen
 from sonx_music_hub.cli_commands import check_updates_from_terminal, upgrade_from_terminal
 from sonx_music_hub.log.logging import logger
+from sonx_music_hub.home import get_responsive_logo, HelpScreen
+from sonx_music_hub.dashboard_screen import DashboardScreen
 
 
 class SonxMusicHub(App):
@@ -15,61 +20,103 @@ class SonxMusicHub(App):
     SUB_TITLE = "Terminal Music Player"
     ENABLE_COMMAND_PALETTE = False
 
-    CSS = """
-    Screen {
-        background: #0b0b12;
-        align: center middle;
-    }
-
-    #welcome {
-        width: 72;
-        max-width: 100%;
-        height: 50;
-        max-height: 100%;
-        border: round #9b5cff;
-        background: #151222;
-        color: #ffffff;
-        padding: 2 3;
-        content-align: center middle;
-        text-align: center;
-    }
-
-    Footer {
-        background: #151222;
-        color: #00e5ff;
-    }
-    """
+    CSS_PATH = str(Path(__file__).parent / "theme" / "home.tcss")
 
     BINDINGS = [
-        ("q", "quit", "Quit"),
-        ("u", "check_for_updates", "Check updates")
+        Binding("q", "quit", "Quit", key_display="[Q]", priority=True),
+        Binding("u", "check_for_updates", "Check updates", key_display="[U]", priority=True),
+        Binding("h", "show_help", "Help", key_display="[H]", priority=True),
     ]
-
-    def __init__(self):
-        super().__init__()
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         self.update_result = None
         self._offline_screen = None
         self._startup_completed = False
 
     def compose(self) -> ComposeResult:
-        yield Static(
-            "[bold #a970ff]✦ SONX MUSIC HUB ✦[/bold #a970ff]\n\n"
-            "[bold #00e5ff]YOUR MUSIC. YOUR TERMINAL.[/bold #00e5ff]\n\n"
-            "Welcome to Sonx!\n\n"
-            "A new way to experience music.\n"
-            "Right from your terminal.\n\n"
-            f"[#00e5ff]Version {__version__}[/#00e5ff]\n\n"
-            "[bold #a970ff]● READY[/bold #a970ff]\n\n"
-            "[dim]Music experience loading soon...[/dim]",
-            id="welcome",
+        yield Vertical(
+            Vertical(
+                Static(
+                    f"[bold]{get_responsive_logo(self.size.width)}[/bold]\n",
+                    id="logo",
+                ),
+                Static(
+                    f"[dim]v{__version__}[/dim]",
+                    id="version",
+                ),
+                id="brand-header"
+            ),
+            Vertical(
+                Static(
+                    "[bold #39D9FF]YOUR MUSIC. YOUR TERMINAL.[/bold #39D9FF]",
+                    id="tagline",
+                ),
+                Static(
+                    "[italic #FFFFFF]Welcome to Sonx![/italic #FFFFFF]",
+                    id="welcome",
+                ),
+                Static(
+                    "[dim]A new way to experience music.[/dim]",
+                    id="description",
+                ),
+                Center(
+                    Button(
+                        "Go to Dashboard",
+                        id="open-dashboard",
+                        variant="primary",
+                    ),
+                    id="dashboard-button-container",
+                ),
+                id="home-content"
+            ),
+            Static("", id="update-status"),
+            id="home-screen",
         )
-
-        # yield Static("Checking for updates hi...", id="update-status")
-        yield Footer()
+        
+        yield Static(
+            "[bold #B86BFF]SONX-MUSIC[/bold #B86BFF]\n\n"
+            "[bold #FFFFFF]Terminal too small![/bold #FFFFFF]\n"
+            "[dim]Minimum required size: 60x30.[/dim]\n"
+            "[#39D9FF]Please enlarge your terminal window.[/#39D9FF]",
+            id="small-terminal",
+        )
+        yield Footer(id="app-footer")
 
     def on_mount(self) -> None:
-        # First startup task: check internet connectivity.    
+        self._update_responsive_layout(
+            self.size.width,
+            self.size.height,
+        )
+    
+        # Check immediately when Sonx starts.
         self._check_network_worker()
+    
+        # Check the connection every 5 seconds.
+        self.set_interval(
+            5,
+            self._check_network_worker,
+            name="network-monitor",
+        )
+    
+    def on_resize(self, event) -> None:
+        self._update_responsive_layout(event.size.width, event.size.height)
+    
+    def _update_responsive_layout(self, width: int, height: int) -> None:
+        too_small = width < 60 or height < 30
+    
+        self.query_one("#home-screen").display = not too_small
+        self.query_one("#small-terminal").display = too_small
+        self.query_one("#app-footer").display = not too_small
+    
+        if not too_small:
+            self.query_one("#logo", Static).update(
+                f"[bold]{get_responsive_logo(width)}[/bold]"
+            )
+            
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id == "open-dashboard":
+            self.push_screen(DashboardScreen())
 
     @work(thread=True, exclusive=True, exit_on_error=False)
     def _check_network_worker(self) -> None:
@@ -85,14 +132,13 @@ class SonxMusicHub(App):
         self._check_network_worker()
     
     def _handle_network_result(self, is_connected: bool) -> None:
-    
         if not is_connected:
-            # Show the popup only when connection is unavailable.
+    
             if self._offline_screen is None:
                 self._offline_screen = OfflineScreen()
                 self.push_screen(self._offline_screen)
+    
             else:
-                # Re-enable Retry after an unsuccessful attempt.
                 retry_button = self._offline_screen.query_one(
                     "#retry", Button
                 )
@@ -101,15 +147,17 @@ class SonxMusicHub(App):
     
             return
     
+        # Internet is available.
+        # Close the offline popup if it exists.
+        if self._offline_screen is not None:
+            self._offline_screen.dismiss()
+            self._offline_screen = None
+    
+        # Don't repeat startup tasks after the first successful connection.
         if self._startup_completed:
             return
     
         self._startup_completed = True
-    
-        # Close popup only if it exists.
-        if self._offline_screen is not None:
-            self._offline_screen.dismiss()
-            self._offline_screen = None
     
         self.notify(
             "Internet connection established!",
@@ -119,7 +167,6 @@ class SonxMusicHub(App):
         )
     
         self._continue_startup()
-    
     def _continue_startup(self) -> None:
         """Run online-dependent startup tasks."""
     
@@ -165,22 +212,12 @@ class SonxMusicHub(App):
                 )
             return
 
-        if result.update_available:
-
-            self.push_screen(
-                UpdateAvailableScreen(
-                    result.current_version,
-                    result.latest_version,
-                )
-            )
-            return
-        else:
-            self.notify(
-                "No new update avilable",
-                title="Update check Successful",
-                severity="information",
-                timeout=3,
-            )
+        self.notify(
+            "No new update avilable",
+            title="Update check Successful",
+            severity="information",
+            timeout=3,
+        )
 
         if manual:
             self.notify("You are using the latest version.")
@@ -237,6 +274,12 @@ class SonxMusicHub(App):
                 title="Restart Failed",
                 severity="error",
             )
+
+    def action_show_help(self) -> None:
+        """Open the keyboard shortcuts popup."""
+        if isinstance(self.screen, HelpScreen):
+            return
+        self.push_screen(HelpScreen())
 
 def main():
     parser = argparse.ArgumentParser(
