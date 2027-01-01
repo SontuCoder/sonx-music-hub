@@ -20,14 +20,14 @@ class SonxMusicHub(App):
     SUB_TITLE = "Terminal Music Player"
     ENABLE_COMMAND_PALETTE = False
 
-    CSS_PATH = str(Path(__file__).parent / "theme" / "home.tcss")
+    CSS_PATH = str(Path(__file__).parent / "themes" / "home.tcss")
 
     BINDINGS = [
-        Binding("q", "quit", "Quit", key_display="[Q]", priority=True),
-        Binding("u", "check_for_updates", "Check updates", key_display="[U]", priority=True),
-        Binding("h", "show_help", "Help", key_display="[H]", priority=True),
+        Binding("q", "quit", "Quit", key_display="[Q]"),
+        Binding("u", "check_for_updates", "Check updates", key_display="[U]"),
+        Binding("h", "show_help", "Help", key_display="[H]"),
     ]
-    
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.update_result = None
@@ -209,6 +209,7 @@ class SonxMusicHub(App):
                 self.notify(
                     "Could not check for updates. Check your internet connection.",
                     severity="warning",
+                    timeout=3
                 )
             return
 
@@ -220,10 +221,10 @@ class SonxMusicHub(App):
         )
 
         if manual:
-            self.notify("You are using the latest version.")
+            self.notify("You are using the latest version.", timeout=3)
 
     def action_check_for_updates(self) -> None:
-        self.notify("Checking for updates...")
+        self.notify("Checking for updates...", timeout=3)
         self._check_for_updates(manual=True)
 
     @work(thread=True, exclusive=True, exit_on_error=False)
@@ -320,8 +321,6 @@ def main():
     # No CLI command supplied: launch the Textual application.
     app = SonxMusicHub()
     app.run()
-
-
 
 if __name__ == "__main__":
     main()

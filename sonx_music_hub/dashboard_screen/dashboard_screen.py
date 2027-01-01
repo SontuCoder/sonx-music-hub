@@ -9,11 +9,13 @@ from .header import DashboardHeader
 
 class DashboardScreen(Screen):
     """Main music dashboard."""
+    AUTO_FOCUS = "" 
 
     BINDINGS = [
-    Binding("esc", "app.pop_screen", "Back", key_display="[Esc]"),
-]
-    CSS_PATH = str(Path(__file__).parent.parent / "theme" / "dashboard.tcss")
+        Binding("escape", "app.pop_screen", "Back", key_display="[Esc]"),
+    ]
+
+    CSS_PATH = str(Path(__file__).parent.parent / "themes" / "dashboard.tcss")
 
     def compose(self) -> ComposeResult:
         yield Vertical(
@@ -25,11 +27,7 @@ class DashboardScreen(Screen):
                 ),
                 id="dashboard-screen",
             ),
-            Static(
-    "Checking bindings...",
-    id="binding-debug",
-),
-
+            
             Static(
                 "[bold #B86BFF]SONX-MUSIC[/bold #B86BFF]\n\n"
                 "[bold #FFFFFF]Terminal too small![/bold #FFFFFF]\n"
@@ -41,11 +39,11 @@ class DashboardScreen(Screen):
 
         yield Footer(id="dashboard-footer")
 
-    # def on_mount(self) -> None:
-    #     self.update_responsive_layout(
-    #         self.size.width,
-    #         self.size.height,
-    #     )
+    def on_mount(self) -> None:
+        self.update_responsive_layout(
+            self.size.width,
+            self.size.height,
+        )
 
     def on_resize(self, event) -> None:
         self.update_responsive_layout(
@@ -63,39 +61,3 @@ class DashboardScreen(Screen):
         self.query_one("#dashboard-screen").display = not too_small
         self.query_one("#dashboard-small-terminal").display = too_small
         self.query_one("#dashboard-footer").display = not too_small
-
-    def action_go_back(self) -> None:
-        self.app.pop_screen()
-    
-    def action_quit_app(self) -> None:
-        self.app.exit()
-    
-    def action_check_updates(self) -> None:
-        self.app.action_check_for_updates()
-    
-    def action_open_help(self) -> None:
-        self.app.action_show_help()
-
-    def on_mount(self) -> None:
-        self.update_responsive_layout(
-            self.size.width,
-            self.size.height,
-        )
-    
-        self.call_after_refresh(self.debug_bindings)
-    
-    def debug_bindings(self) -> None:
-        lines = ["[bold #39D9FF]ACTIVE BINDINGS[/bold #39D9FF]"]
-    
-        for key, active in self.active_bindings.items():
-            binding = active.binding
-    
-            lines.append(
-                f"{key} -> {binding.action} | "
-                f"{binding.description} | "
-                f"Enabled: {active.enabled}"
-            )
-    
-        self.query_one("#binding-debug", Static).update(
-            "\n".join(lines)
-        )

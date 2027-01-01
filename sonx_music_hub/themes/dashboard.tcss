@@ -26,7 +26,7 @@ DashboardScreen {
 #dashboard-footer {
     dock: bottom;
     width: 100%;
-    height: 10;
+    height: 1;
     background: #171329;
     color: #B68AFF;
     padding: 0 2;
@@ -72,7 +72,7 @@ DashboardHeader {
     width: 3;
     height: 3;
     content-align: center middle;
-    color: #AAAAAA;
+    color: #ba1a1a;
 }
 
 #header-search-input {
